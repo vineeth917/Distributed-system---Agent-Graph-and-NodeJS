@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>BookShelf</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link href="/public/styles.css" rel="stylesheet" />
+  <style>
+    /* minimal fallback styles if you skip styles.css */
+    body { font-family: system-ui, -apple-system, Segoe UI, Roboto, Arial; margin:0; background:#0b0f14; color:#e7edf3; }
+    .wrap { max-width: 900px; margin: 40px auto; padding: 0 16px; }
+    .card { background:#111723; border:1px solid #213044; border-radius: 14px; margin: 16px 0; }
+    .head { padding:14px 18px; border-bottom:1px solid #213044; font-weight:700; }
+    .content { padding:14px 18px; }
+    ul{ list-style:none; padding:0; margin:0; }
+    li{ padding:10px 0; border-top:1px solid #213044; display:flex; justify-content:space-between; }
+    li:first-child{ border-top:none; }
+    .meta{ display:flex; gap:6px; flex-direction:column; }
+    .id { font-size: 12px; color:#8be9a9; }
+    input, button{ padding:10px 12px; border-radius:10px; border:1px solid #213044; background:#0e141c; color:#e7edf3; }
+    form { display:grid; gap:10px; }
+    .row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .actions { display:flex; gap:10px; flex-wrap:wrap; }
+    .btn { background:linear-gradient(135deg,#8be9a9,#5aa9ff); border:none; cursor:pointer; }
+  </style>
+</head>
+<body>
+    <header class="site-header">
+        <div class="brand">
+          <span style="font-size:1.35rem">🪄</span>
+          <h1>BookShelf</h1>
+        </div>
+        <p class="tagline">Where stories come alive — with a touch of magic.</p>
+      </header>
+  <div class="wrap">
+    <div class="card">
+      <div class="head">Books</div>
+      <div class="content">
+        <ul>
+          <% if (books.length === 0) { %>
+            <li><em>No books yet.</em></li>
+          <% } %>
+          <% books.forEach(b => { %>
+            <li>
+              <div class="meta">
+                <strong><%= b.title %></strong>
+                <span><%= b.author %></span>
+              </div>
+              <span class="id">ID: <%= b.id %></span>
+            </li>
+          <% }) %>
+        </ul>
+      </div>
+    </div>
+
+    <!-- (1) ADD NEW BOOK -->
+    <div class="card">
+      <div class="head">Add a Book</div>
+      <div class="content">
+        <form action="/books" method="post">
+          <div class="row">
+            <input name="title" type="text" placeholder="Title" required />
+            <input name="author" type="text" placeholder="Author" required />
+          </div>
+          <button class="btn" type="submit">Add</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- (2) UPDATE ID=1 to Harry Potter / J.K Rowling -->
+    <div class="card">
+      <div class="head">Update Book ID 1 → Harry Potter / J.K Rowling</div>
+      <div class="content">
+        <form action="/books/update-1" method="post">
+          <button class="btn" type="submit">Update ID 1</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- (3) DELETE book with highest ID -->
+    <div class="card">
+      <div class="head">Delete Book with Highest ID</div>
+      <div class="content">
+        <form action="/books/delete-max" method="post">
+          <button class="btn" type="submit">Delete Highest ID</button>
+        </form>
+      </div>
+    </div>
+  </div>
+  <footer class="site-footer">
+    <small>© 2025 BookShelf ✨🪄</small>
+  </footer>
+</body>
+</html>

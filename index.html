@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>BookShelf — Wizard Edition</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <style>
+    :root{
+      --bg: #0b0f14;
+      --panel: #111723;
+      --muted: #9fb0c0;
+      --text: #e7edf3;
+      --accent: #5aa9ff;
+      --accent-2:#8be9a9;
+      --border: #213044;
+      --shadow: 0 10px 30px rgba(0,0,0,.40);
+      --radius: 18px;
+      --glow1: 0 0 18px rgba(90,169,255,.35);
+      --glow2: 0 0 26px rgba(139,233,169,.28);
+    }
+    *{ box-sizing: border-box; }
+    html, body{
+      margin:0; padding:0; color:var(--text);
+      font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, "Noto Sans";
+      line-height:1.45;
+      /* starry night + aurora glow */
+      background:
+        radial-gradient(1200px 380px at 50% -120px, rgba(90,169,255,.20), transparent 60%),
+        radial-gradient(900px 300px at 15% 10%, rgba(139,233,169,.12), transparent 55%),
+        radial-gradient(1000px 280px at 85% 12%, rgba(90,169,255,.12), transparent 60%),
+        /* tiny stars */
+        radial-gradient(2px 2px at 15% 30%, rgba(255,255,255,.18), transparent 60%),
+        radial-gradient(1.5px 1.5px at 70% 20%, rgba(255,255,255,.12), transparent 60%),
+        radial-gradient(1.5px 1.5px at 30% 70%, rgba(255,255,255,.12), transparent 60%),
+        radial-gradient(2px 2px at 80% 65%, rgba(255,255,255,.12), transparent 60%),
+        radial-gradient(1.5px 1.5px at 40% 15%, rgba(255,255,255,.10), transparent 60%),
+        radial-gradient(2px 2px at 55% 55%, rgba(255,255,255,.10), transparent 60%),
+        #0b0f14;
+      min-height:100dvh;
+    }
+    /* Magical watermarks (no images): giant emojis, subtle */
+    body::before{
+      content:"🪄";
+      position:fixed; right:48px; top:42px;
+      font-size:220px; opacity:.08; pointer-events:none;
+      filter: drop-shadow(0 0 14px rgba(138,201,255,.25));
+      transform: rotate(-10deg);
+    }
+    body::after{
+      content:"🧹";
+      position:fixed; left:56px; bottom:36px;
+      font-size:200px; opacity:.06; pointer-events:none;
+      transform: rotate(-14deg);
+      filter: drop-shadow(0 0 14px rgba(139,233,169,.22));
+    }
+
+    .site-header{
+      padding: 44px 20px 26px;
+      text-align:center;
+    }
+    .site-header h1{ margin:0; font-size: clamp(28px, 4.2vw, 42px); letter-spacing:.3px; }
+    .brand{
+      display:inline-grid; grid-auto-flow:column; gap:.6rem; place-items:center;
+      padding:8px 14px; border-radius:999px; background:rgba(255,255,255,.03);
+      border:1px solid var(--border);
+      box-shadow: var(--glow1);
+    }
+    .tagline{ margin:.6rem 0 0; color:var(--muted); }
+
+    .container{
+      max-width: 900px; margin: 0 auto; padding: 16px;
+      display:grid; gap:18px;
+    }
+    .card{
+      background: var(--panel); border:1px solid var(--border);
+      border-radius: var(--radius); box-shadow: var(--shadow);
+      backdrop-filter: blur(2px);
+    }
+    .card-head{
+      padding:16px 18px; border-bottom:1px solid var(--border);
+      display:flex; align-items:center; gap:10px;
+    }
+    .card-head h2{ margin:0; font-size: clamp(18px, 2.5vw, 22px); }
+    .sparkle{
+      width:8px; height:8px; border-radius:50%;
+      box-shadow: 0 0 12px rgba(139,233,169,.8), 0 0 24px rgba(90,169,255,.6);
+      background: linear-gradient(135deg, #8be9a9, #5aa9ff);
+    }
+
+    .book-list{ list-style:none; margin:0; padding:0; }
+    .book{
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 18px; border-top:1px solid var(--border);
+      transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+    }
+    .book:first-child{ border-top:none; }
+    .book:hover{
+      background: rgba(90,169,255,.06);
+      box-shadow: var(--glow1), var(--glow2);
+      transform: translateY(-2px);
+    }
+    .book-meta{ display:flex; flex-direction:column; gap:4px; }
+    .book-title{ font-weight:650; }
+    .book-author{ color:var(--muted); font-size:14px; }
+    .book-id{ color:var(--accent-2); font-size:12px; border:1px solid var(--border); padding:4px 8px; border-radius:999px; }
+
+    .form-grid{
+      display:grid; gap:12px; padding:16px 18px 20px;
+    }
+    label{ display:grid; gap:6px; }
+    label span{ color:var(--muted); font-size:13px; }
+    input{
+      background:#0e141c; color:var(--text); border:1px solid var(--border);
+      padding:11px 12px; border-radius:12px; outline:none;
+      transition:border-color .15s ease, box-shadow .15s ease, transform .08s ease;
+    }
+    input:focus{
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(90,169,255,.14), var(--glow1);
+      transform: translateY(-1px);
+    }
+    .row{ display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+    @media (max-width: 640px){ .row{ grid-template-columns:1fr; } }
+
+    .btn-primary{
+      margin-top:6px; width:fit-content; padding:10px 14px; border-radius:12px;
+      background:linear-gradient(135deg, #8be9a9, #5aa9ff);
+      border:none; color:white; font-weight:700; letter-spacing:.2px;
+      cursor:not-allowed; opacity:.7;
+      box-shadow: var(--glow1);
+    }
+    .btn-primary:hover{ transform: translateY(-1px); box-shadow: var(--glow1), var(--glow2); }
+    .hint{ color:var(--muted); font-size: 13px; margin: 0 18px 16px; }
+
+    .site-footer{
+      text-align:center; color:var(--muted); padding:28px 16px 44px;
+      border-top: 1px solid var(--border); margin-top: 16px;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand">
+      <span style="font-size:1.35rem">🪄</span>
+      <h1>BookShelf</h1>
+    </div>
+    <p class="tagline">Where stories come alive — with a touch of magic.</p>
+  </header>
+
+  <main class="container">
+    <!-- BOOK LIST -->
+    <section class="card">
+      <div class="card-head">
+        <span class="sparkle" aria-hidden="true"></span>
+        <h2>Books</h2>
+      </div>
+      <ul class="book-list">
+        <li class="book">
+          <div class="book-meta">
+            <span class="book-title">The Pragmatic Programmer</span>
+            <span class="book-author">Andrew Hunt, David Thomas</span>
+          </div>
+          <span class="book-id">ID: 1</span>
+        </li>
+        <li class="book">
+          <div class="book-meta">
+            <span class="book-title">Clean Code</span>
+            <span class="book-author">Robert C. Martin</span>
+          </div>
+          <span class="book-id">ID: 2</span>
+        </li>
+      </ul>
+    </section>
+
+    <!-- ADD BOOK (wired in Part 2) -->
+    <section class="card">
+      <div class="card-head">
+        <span class="sparkle" aria-hidden="true"></span>
+        <h2>Add a Book</h2>
+      </div>
+      <form class="form-grid" action="#" method="post">
+        <div class="row">
+          <label>
+            <span>Title</span>
+            <input name="title" type="text" placeholder="e.g. Harry Potter" required />
+          </label>
+          <label>
+            <span>Author</span>
+            <input name="author" type="text" placeholder="e.g. J.K. Rowling" required />
+          </label>
+        </div>
+        <button class="btn-primary" type="submit" disabled title="Enabled in Part 2">Add</button>
+      </form>
+      <p class="hint">Styled now; we’ll wire it to Express in Part 2.</p>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <small>© 2025 BookShelf ✨🪄</small>
+  </footer>
+</body>
+</html>
